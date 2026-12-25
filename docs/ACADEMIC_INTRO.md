@@ -57,8 +57,8 @@ bioinformatics, horticulture. -->
 | **STRING-db** | Protein–protein interaction networks |
 | **Medicinal Genomics Kannapedia** | Cannabis strain genomics (not in Ensembl Plants) |
 
-Plus a curated **trait atlas** (30+ categories, ~123 genes, ~73% verified
-against UniProt with PubMed citations) spanning natural-farming-relevant traits:
+Plus a curated **trait atlas** (35 categories, 133 genes, with ~73% of the 93
+audited entries verified against UniProt with PubMed citations) spanning natural-farming-relevant traits:
 drought and salt tolerance, mycorrhizal symbiosis, nitrogen-use efficiency,
 flowering/photoperiod, and more.
 

@@ -158,11 +158,11 @@ For protein / cDNA / CDS, **pass a transcript ID** (`AT2G18790.1`), not a gene I
 
 #### `list_trait_categories()`
 
-Discover the 30 curated trait categories.
+Discover the 35 curated trait categories.
 
 ```python
 list_trait_categories()
-# → 30 traits: drought_tolerance, salt_tolerance, ..., cannabinoid_biosynthesis, maize_pest_resistance, ...
+# → 35 traits: drought_tolerance, salt_tolerance, ..., cannabinoid_biosynthesis, maize_pest_resistance, ...
 ```
 
 #### `find_trait_genes(trait, target_species=None)`
@@ -630,7 +630,7 @@ Most other Ensembl Plants species. `search_variants_in_region` returns `[]` for 
 
 ## Trait atlas
 
-30 categories spanning 123 canonical genes. Use `list_trait_categories()` for the live list.
+35 categories spanning 133 canonical genes. Use `list_trait_categories()` for the live list.
 
 ### Abiotic stress
 - `drought_tolerance` — DREB1A, DREB2A, OST1, RD29A, HVA1, DRO1
@@ -677,6 +677,13 @@ Most other Ensembl Plants species. `search_variants_in_region` returns `[]` for 
 - `maize_quality_protein` — Opaque-2, Floury-2
 - `maize_disease_resistance` — Ht1, Htn1, Rcg1
 - `maize_pest_resistance` — Mir1-CP
+
+### Orphan crops (literature handles — most not in Ensembl Plants)
+- `teff_drought_tolerance` — EtDREB2, EtNAC
+- `cowpea_heat_tolerance` — VuHSP70, VuHSFA2
+- `finger_millet_calcium_accumulation` — EcCAX1, EcCIPK
+- `pigeon_pea_salinity_tolerance` — CcSOS1, CcNHX1
+- `amaranth_c4_photosynthesis` — AhPEPC, AhNADP-ME
 
 ---
 

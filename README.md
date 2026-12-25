@@ -21,7 +21,7 @@ Part of the [Copyleft Cultivars](https://github.com/CopyleftCultivars) ecosystem
 
 - [What it does](#what-it-does)
 - [Community Science Layer](#community-science-layer)
-- [The trait atlas (30 categories, 123 genes, 73% UniProt-curated)](#the-trait-atlas-30-categories-123-genes-73-uniprot-curated)
+- [The trait atlas (35 categories, 133 genes)](#the-trait-atlas-35-categories-133-genes)
 - [Honest framings](#honest-framings-per-copyleft-cultivars-mission)
 - [Veracity verification](#veracity-verification)
 - [Testing & CI](#testing--ci)
@@ -54,7 +54,7 @@ Part of the [Copyleft Cultivars](https://github.com/CopyleftCultivars) ecosystem
 
 | Tool | Use |
 |---|---|
-| `list_trait_categories` | Discover the 30 curated trait categories |
+| `list_trait_categories` | Discover the 35 curated trait categories |
 | `find_trait_genes` | Canonical genes for a trait (drought, salt, mycorrhiza, etc.) with evidence tier + UniProt cross-ref + primary literature |
 | `translate_trait_to_species` | **Composed shortcut** — trait + target species → concurrent ortholog calls; one call replaces ~7 |
 
@@ -113,7 +113,7 @@ independently auditable, with **no token, coin, wallet, or fee** (see
 `population_context=True` for per-population allele frequencies + Indica/Japonica
 Fst on richly-covered species.
 
-## The trait atlas (30 categories, 123 genes, 73% UniProt-curated)
+## The trait atlas (35 categories, 133 genes)
 
 | Category | Representative genes |
 |---|---|
