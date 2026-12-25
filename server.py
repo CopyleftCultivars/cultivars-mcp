@@ -1446,23 +1446,31 @@ def get_orthologs(
         params["target_taxon"] = str(target_taxon)
 
     with _get_client() as client:
-        # Stable-ID first, fall back to symbol. Ensembl returns 400 for
-        # non-ID inputs (gene symbols); treat 400 and 404 alike.
-        resp = _get_with_retry(client, f"/homology/id/{g}", params=params)
-        used_route = "id"
-        if resp.status_code in (400, 404):
-            resp = _get_with_retry(client, f"/homology/symbol/{species}/{g}", params=params)
-            used_route = "symbol"
+        # Stable-ID first, fall back to symbol. Both routes need the species:
+        # /homology/id/{id} without one answers 404 for plant genes. The ID
+        # route answers 200 with an empty "data" list (not 400 or 404) when
+        # it doesn't recognise the ID, which includes every gene symbol, so
+        # an empty list has to trigger the fallback too. A known gene with no
+        # orthologs still returns an entry, with empty "homologies".
+        for used_route in ("id", "symbol"):
+            resp = _get_with_retry(
+                client, f"/homology/{used_route}/{species}/{g}", params=params
+            )
             if resp.status_code in (400, 404):
-                return {
-                    "error": "Gene not found for homology lookup",
-                    "gene": g,
-                    "species": species,
-                }
-        resp.raise_for_status()
-        data = resp.json()
+                entries = []
+                continue
+            resp.raise_for_status()
+            entries = resp.json().get("data") or []
+            if entries:
+                break
 
-    entries = data.get("data") or []
+    if not entries:
+        return {
+            "error": "Gene not found for homology lookup",
+            "gene": g,
+            "species": species,
+        }
+
     orthologs = []
     source_id = None
     for entry in entries:
