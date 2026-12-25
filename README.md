@@ -79,7 +79,7 @@ Part of the [Copyleft Cultivars](https://github.com/CopyleftCultivars) ecosystem
 
 | Tool | Use |
 |---|---|
-| `list_maize_nam_founders` | The 27-line maize NAM founder panel (McMullen 2009 + Hufford 2021) — Stiff Stalk, Non-Stiff Stalk, Tropical/Subtropical (CIMMYT + Thai + IITA), Popcorn, Sweet Corn |
+| `list_maize_nam_founders` | The 26-line maize NAM founder panel (McMullen 2009 + Hufford 2021) — Stiff Stalk, Non-Stiff Stalk, Tropical/Subtropical (CIMMYT + Thai + IITA), Popcorn, Sweet Corn |
 
 ### Community Science Layer
 

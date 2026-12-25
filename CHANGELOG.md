@@ -13,6 +13,15 @@ BIMS) into it; and adds a faculty-facing introduction.
 ### Tool count: 28 → **35** (+7)
 ### Tests: 145 → **172 mocked** (+27) plus an opt-in **live-integration** suite
 
+### Fixed — maize NAM founder list and atlas counts
+
+- **`list_maize_nam_founders` returned 27 lines; it now returns 26.** Mo17 was
+  listed but isn't a NAM founder. McMullen 2009 crossed 25 inbreds to B73, and
+  Hufford 2021 assembled those 25 plus B73. The docstring also placed B97 in
+  Stiff Stalk, while the data correctly has it in Non-Stiff Stalk.
+- Docs now give the trait atlas size as 35 categories and 133 genes, counted
+  from the code.
+
 ### Added — hash-chain + OpenTimestamps anchoring (crypto**graphic**, not crypto**currency**)
 
 - **`append_observation_to_chain`** — links an observation into an append-only
