@@ -174,6 +174,11 @@ if resp.status_code in (400, 404):
 Same applies to `/homology/id/`. I caught this only because the smoke
 test exercised both a stable ID (`AT2G18790`) and a symbol (`PHYB`).
 
+**Correction:** `/homology/id/{id}` without a species answers 404 for plant
+genes, stable IDs included. `get_orthologs` now calls
+`/homology/id/{species}/{id}`, which behaves differently again: an ID it
+doesn't recognise gets **200 with an empty `data` list**.
+
 ### 2. Compara orthology types worth surfacing to the LLM
 
 Ensembl Compara returns one of:

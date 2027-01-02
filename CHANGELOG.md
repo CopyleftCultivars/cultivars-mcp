@@ -88,6 +88,25 @@ BIMS) into it; and adds a faculty-facing introduction.
   example Field Book long-format export, and both BIMS phenotype templates
   (wide `#`-prefixed and long form). Trait names map 1:1 to the atlas.
 
+### Fixed — ortholog lookup by stable ID
+
+- **`get_orthologs` failed for Arabidopsis stable IDs.** It called
+  `/homology/id/{gene}` without a species, which Ensembl answers with 404 for
+  plant genes. The symbol fallback then rejected the stable ID too, so
+  `AT2G18790` returned "Gene not found". Rice stable IDs worked only because
+  the symbol route accepts them. The lookup now uses
+  `/homology/id/{species}/{gene}`.
+- **`translate_trait_to_species` dropped atlas genes listed by Arabidopsis
+  stable ID** for the same reason. For `root_architecture` into rice, EIR1
+  (PIN2) and NPH4 (ARF7) came back as "Gene not found"; each now returns its
+  rice ortholog. Genes listed by symbol were not affected.
+- The species-scoped route answers an unrecognised ID, including any gene
+  symbol, with 200 and an empty list. That now triggers the symbol fallback, and
+  an empty answer from both routes is reported as an error, not zero orthologs.
+- Added nightly live tests for orthologs by stable ID, orthologs by symbol, and
+  trait translation. No live test covered homology before, and the mocked tests
+  accepted any homology path. Found while benchmarking the server.
+
 ## [Unreleased] — Community Science Layer
 
 Transforms cultivars-mcp from a read-only genomics query layer into a

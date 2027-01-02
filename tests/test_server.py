@@ -336,29 +336,112 @@ def test_get_orthologs_target_mutual_exclusion():
     assert "error" in out
 
 
-def test_get_orthologs_symbol_fallback(install_handler):
-    seen = []
+def _ensembl_homology_handler(seen: list[str], genes: dict[str, dict]):
+    """Answer homology requests the way rest.ensembl.org does for plants.
+
+    `genes` maps a stable ID to {"symbol": ..., "homologies": [...]}. Status
+    codes and body shapes were recorded from the live service: the species-less
+    ID route is a 404, the species-scoped ID route is a 200 with empty "data"
+    for anything it doesn't recognise, and the symbol route is a 400.
+    """
 
     def handler(req: httpx.Request) -> httpx.Response:
         seen.append(req.url.path)
-        if req.url.path == "/homology/id/PHYB":
-            return _json({"error": "Bad ID"}, 400)
-        return _json({
-            "data": [{
-                "id": "AT2G18790",
-                "homologies": [
-                    {"id": "Os03g0309200", "protein_id": "Os03t0309200-02",
-                     "species": "oryza_sativa", "type": "ortholog_one2many",
-                     "taxonomy_level": "Mesangiospermae",
-                     "method_link_type": "ENSEMBL_ORTHOLOGUES"},
-                ],
-            }],
-        })
+        parts = req.url.path.strip("/").split("/")
+        if parts[0] != "homology" or len(parts) != 4:
+            return _json({"error": "page not found"}, 404)
+        _, route, species, handle = parts
+        if route == "id":
+            gene_id = handle if handle in genes else None
+            if gene_id is None:
+                return _json({"data": []})
+        else:
+            gene_id = next((i for i, g in genes.items() if g["symbol"] == handle), None)
+            if gene_id is None:
+                return _json({"error": species}, 400)
+        return _json({"data": [{"id": gene_id, "homologies": genes[gene_id]["homologies"]}]})
 
-    install_handler(handler)
+    return handler
+
+
+_PHYB_RICE = {
+    "id": "Os03g0309200", "protein_id": "Os03t0309200-02",
+    "species": "oryza_sativa", "type": "ortholog_one2many",
+    "taxonomy_level": "Magnoliopsida",
+    "method_link_type": "ENSEMBL_ORTHOLOGUES",
+}
+
+
+def test_get_orthologs_stable_id_uses_species_scoped_route(install_handler):
+    seen = []
+    install_handler(_ensembl_homology_handler(
+        seen, {"AT2G18790": {"symbol": "PHYB", "homologies": [_PHYB_RICE]}}
+    ))
+    out = server.get_orthologs(gene="AT2G18790", target_species="oryza_sativa")
+    assert "error" not in out, out
+    assert out["lookup_route"] == "id"
+    assert [o["ortholog_id"] for o in out["orthologs"]] == ["Os03g0309200"]
+    assert seen == ["/homology/id/arabidopsis_thaliana/AT2G18790"]
+
+
+def test_get_orthologs_symbol_fallback(install_handler):
+    """The ID route answers a symbol with 200 + empty data, not an error."""
+    seen = []
+    install_handler(_ensembl_homology_handler(
+        seen, {"AT2G18790": {"symbol": "PHYB", "homologies": [_PHYB_RICE]}}
+    ))
     out = server.get_orthologs(gene="PHYB", species="arabidopsis_thaliana", target_species="oryza_sativa")
     assert out["ortholog_count"] == 1
     assert out["lookup_route"] == "symbol"
+    assert out["source_gene_id"] == "AT2G18790"
+    assert seen == [
+        "/homology/id/arabidopsis_thaliana/PHYB",
+        "/homology/symbol/arabidopsis_thaliana/PHYB",
+    ]
+
+
+def test_get_orthologs_known_gene_without_orthologs_is_not_an_error(install_handler):
+    seen = []
+    install_handler(_ensembl_homology_handler(
+        seen, {"AT4G25480": {"symbol": "DREB1A", "homologies": []}}
+    ))
+    out = server.get_orthologs(gene="AT4G25480", target_species="oryza_sativa")
+    assert "error" not in out, out
+    assert out["ortholog_count"] == 0
+    assert out["source_gene_id"] == "AT4G25480"
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize("symbol_response", [
+    lambda: _json({"error": "arabidopsis_thaliana"}, 400),
+    lambda: _json({"data": []}),
+])
+def test_get_orthologs_unknown_gene_is_an_error(install_handler, symbol_response):
+    """Empty data on both routes means 'not found', not 'zero orthologs'."""
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.startswith("/homology/id/"):
+            return _json({"data": []})
+        return symbol_response()
+
+    install_handler(handler)
+    out = server.get_orthologs(gene="NOTAGENE1", target_species="oryza_sativa")
+    assert out["error"] == "Gene not found for homology lookup"
+
+
+def test_get_orthologs_retries_species_scoped_route(install_handler):
+    attempts = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        attempts.append(req.url.path)
+        if len(attempts) == 1:
+            return _json({"error": "rate limited"}, 429, {"Retry-After": "1"})
+        return _json({"data": [{"id": "AT2G18790", "homologies": [_PHYB_RICE]}]})
+
+    install_handler(handler)
+    out = server.get_orthologs(gene="AT2G18790", target_species="oryza_sativa")
+    assert out["ortholog_count"] == 1
+    assert attempts == ["/homology/id/arabidopsis_thaliana/AT2G18790"] * 2
 
 
 # ---------------------------------------------------------------------------
@@ -634,6 +717,28 @@ def test_translate_trait_to_species_basic(install_handler):
     assert out["translations_with_orthologs"] >= 1
     assert "translations" in out
     assert all("canonical_gene" in t for t in out["translations"])
+
+
+def test_translate_trait_resolves_genes_listed_by_stable_id(install_handler):
+    """Atlas genes with an ensembl_id must resolve, not only symbol-only ones."""
+    seen = []
+    install_handler(_ensembl_homology_handler(seen, {
+        "AT5G57090": {"symbol": "PIN2", "homologies": [dict(_PHYB_RICE, id="Os06g0660200")]},
+        "AT5G20730": {"symbol": "ARF7", "homologies": [dict(_PHYB_RICE, id="Os06g0196700")]},
+    }))
+    out = server.translate_trait_to_species(
+        trait="root_architecture", target_species="oryza_sativa", max_genes=2
+    )
+    resolved = {
+        t["canonical_gene"]["symbol"]: (t["status"], [o["ortholog_id"] for o in t["orthologs"]])
+        for t in out["translations"]
+    }
+    assert resolved == {
+        "EIR1": ("ok", ["Os06g0660200"]),
+        "NPH4": ("ok", ["Os06g0196700"]),
+    }
+    assert out["translations_with_orthologs"] == 2
+    assert len(seen) == 2
 
 
 def test_translate_trait_unknown_trait():

@@ -40,6 +40,28 @@ def test_live_list_plant_species():
     assert isinstance(species, list) and len(species) > 10
 
 
+def test_live_orthologs_by_stable_id():
+    # PHYB is conserved across flowering plants. An error or an empty result
+    # here means the homology route is broken, so neither is accepted.
+    out = server.get_orthologs("AT2G18790", species="arabidopsis_thaliana", target_species="oryza_sativa")
+    assert out.get("ortholog_count", 0) >= 1, out
+    assert out["lookup_route"] == "id"
+    assert all(o["species"] == "oryza_sativa" for o in out["orthologs"])
+
+
+def test_live_orthologs_by_symbol():
+    out = server.get_orthologs("PHYB", species="arabidopsis_thaliana", target_species="oryza_sativa")
+    assert out.get("ortholog_count", 0) >= 1, out
+    assert out["source_gene_id"] == "AT2G18790"
+
+
+def test_live_translate_trait_resolves_stable_id_genes():
+    # The atlas lists the first two root_architecture genes (EIR1, NPH4) by
+    # Arabidopsis stable ID, and both have rice orthologs.
+    out = server.translate_trait_to_species("root_architecture", "oryza_sativa", max_genes=2)
+    assert out.get("translations_with_orthologs") == 2, [t["status"] for t in out["translations"]]
+
+
 def test_live_uniprot_thcas():
     # THCAS (Cannabis) is curated in UniProt even though it's not in Ensembl.
     out = server.lookup_uniprot_entry("Q8GTB6")
