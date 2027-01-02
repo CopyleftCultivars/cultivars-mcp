@@ -248,7 +248,7 @@ mcp = FastMCP(
         "15. list_maize_nam_founders — the 26 maize NAM founder lines "
         "(McMullen 2009 + Hufford 2021 NAM founder genomes). For corn "
         "growers reasoning about heritage maize diversity beyond elite "
-        "dent lines: Stiff Stalk (B73/B97), Non-Stiff Stalk (Mo17/Oh43), "
+        "dent lines: Stiff Stalk (B73), Non-Stiff Stalk (B97/Oh43), "
         "Tropical/Subtropical (CIMMYT CML lines, Thai Ki3/Ki11), "
         "Popcorn (Hp301), Sweet Corn (Il14H/P39).\n\n"
         "Veracity note: find_trait_genes results include an 'evidence' "
@@ -1891,7 +1891,6 @@ _MAIZE_NAM_FOUNDERS = [
     {"line": "Ky21", "subpopulation": "Non-Stiff Stalk", "origin_notes": "Kentucky-derived."},
     {"line": "M162W", "subpopulation": "Non-Stiff Stalk", "origin_notes": ""},
     {"line": "M37W", "subpopulation": "Non-Stiff Stalk", "origin_notes": ""},
-    {"line": "Mo17", "subpopulation": "Non-Stiff Stalk", "origin_notes": "Classic Missouri-17 inbred; the B73 × Mo17 hybrid was a foundational dent-corn cross."},
     {"line": "Mo18W", "subpopulation": "Non-Stiff Stalk", "origin_notes": ""},
     {"line": "Ms71", "subpopulation": "Non-Stiff Stalk", "origin_notes": ""},
     {"line": "NC350", "subpopulation": "Tropical / Subtropical", "origin_notes": "NC State tropical inbred."},
@@ -1909,12 +1908,13 @@ def list_maize_nam_founders(subpopulation: str | None = None) -> dict:
     """List the 26 maize NAM (Nested Association Mapping) founder lines.
 
     The NAM panel (McMullen et al. 2009 Science 325:737, PMID 19661427)
-    is a community resource of 26 diverse maize inbreds × B73 crosses
-    used to capture the genetic diversity of cultivated maize for
-    breeding and QTL mapping. Each line now has its own reference-quality
-    genome assembly (Hufford et al. 2021 Science 373:655, PMID 34353948).
-    Subpopulations: Stiff Stalk (B73 + B97 lineage), Non-Stiff Stalk
-    (Mo17 lineage), Tropical/Subtropical (CIMMYT + IITA + Thai), Popcorn,
+    is a community resource of 25 diverse maize inbreds, each crossed to
+    the B73 reference line (26 founders in all), used to capture the
+    genetic diversity of cultivated maize for breeding and QTL mapping.
+    Each line now has its own reference-quality genome assembly (Hufford
+    et al. 2021 Science 373:655, PMID 34353948).
+    Subpopulations: Stiff Stalk (B73), Non-Stiff Stalk (B97, Oh43 and
+    others), Tropical/Subtropical (CIMMYT + IITA + Thai), Popcorn,
     Sweet Corn. Relevant for corn growers reasoning about heritage maize
     diversity beyond modern dent-corn elite lines.
 
@@ -1935,7 +1935,8 @@ def list_maize_nam_founders(subpopulation: str | None = None) -> dict:
         "founders": founders,
         "note": (
             "B73 is the Ensembl Plants reference assembly. The other 25 "
-            "founder-line assemblies are at maizeGDB.org and on NCBI. For "
+            "founder-line assemblies are at maizeGDB.org and on NCBI. Mo17, "
+            "often paired with B73, is not a NAM founder. For "
             "smallholder / regenerative breeders, the Tropical/Subtropical "
             "subpopulation (CIMMYT CML lines, IITA Tzi8, Thai Ki3/Ki11) "
             "carries diversity for heat / drought / pest pressures that "

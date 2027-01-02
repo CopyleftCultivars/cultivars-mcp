@@ -1285,12 +1285,12 @@ def test_cannabis_strain_search_empty():
 
 def test_nam_founders_full_list():
     out = server.list_maize_nam_founders()
-    # Sources disagree on the exact count (25 vs 26 vs 27 — McMullen 2009
-    # vs. Hufford 2021 vs. variations including/excluding B97 or CML333).
-    # Require at least the canonical core size.
-    assert out["founder_count"] >= 25
-    assert any(f["line"] == "B73" for f in out["founders"])
-    assert any(f["line"] == "Mo17" for f in out["founders"])
+    # McMullen 2009 crossed 25 inbreds to B73; Hufford 2021 assembled those
+    # 25 plus B73. Mo17 is a common B73 partner but not a NAM founder.
+    lines = [f["line"] for f in out["founders"]]
+    assert out["founder_count"] == len(set(lines)) == 26
+    assert "B73" in lines
+    assert "Mo17" not in lines
     # Must include CIMMYT tropical lines (CC priority)
     cml_lines = [f["line"] for f in out["founders"] if f["line"].startswith("CML")]
     assert len(cml_lines) >= 8
